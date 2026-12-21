@@ -21,9 +21,9 @@
   "private": true,
   "devDependencies": {
     "@types/node": "catalog:",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.3",
     "tsx": "catalog:",
-    "typescript": "~7.0.2"
+    "typescript": "~7.1.2"
   },
   "packageManager": "pnpm@11.20.0",
   "engines": {
