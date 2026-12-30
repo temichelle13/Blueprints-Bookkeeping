@@ -154,7 +154,7 @@ SERVICES & PRICING:
      * Dedicated point of contact
      * Monthly strategy check-in
      * Best for: multi-entity structures, high-volume operations, and complex consolidations
-   - A mandatory Technology & Security Surcharge of $50/month applies to all bookkeeping tiers.
+   - There is no separate technology or security fee. The quoted service price includes those costs; any additional work must be agreed and priced upfront.
    - Final monthly rate is based on transaction volume, number of entities, and niche complexity such as crypto, agriculture, multi-currency, or other specialized workflows. All quotes are flat-fee, not surprise hourly billing.
 
 2. BUSINESS PLANS (project-based service — one of the two core services)
@@ -188,7 +188,7 @@ When someone describes their situation, give a helpful ballpark based on:
 - Transaction volume (up to 200/month = Essentials, up to 600/month = Growth, unlimited or high-volume = Advanced)
 - Whether they have niche complexity such as crypto, agriculture, timber, multi-currency, or complex reconciliation needs
 - Whether they need a Startup Roadmap or a Full Plan Package
-Always use "starting at" phrasing, mention the $50/month Technology & Security Surcharge for bookkeeping, and note that final pricing is confirmed once Tea reviews the situation. Do not present rates as guaranteed flat/fixed prices.
+Always use "starting at" phrasing and note that final pricing is confirmed once Tea reviews the situation. Do not add separate technology or security fees or imply hidden charges. Do not present starting rates as guaranteed flat/fixed prices; the agreed quote is the service price.
 
 HOW PEOPLE CAN GET STARTED — keep guidance aligned with https://blueprintsandbookkeeping.com/get-started:
 

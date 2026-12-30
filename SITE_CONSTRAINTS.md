@@ -161,6 +161,7 @@ Tea’s degrees must be listed exactly as:
 ### 5.3 Pricing and availability
 
 - Pricing should use **“starting at”**, **“quoted after review”**, or **“custom quote”** unless flat pricing is explicitly approved.
+- Do not charge a separate technology or security fee or introduce mandatory hidden fees. The agreed quote is the service price; explain and obtain approval for any separately priced additional work before it begins.
 - Maximum client count is **20** and may be used as a subtle scarcity signal, not repeated everywhere.
 
 ---

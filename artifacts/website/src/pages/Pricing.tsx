@@ -5,9 +5,6 @@ import { usePageTitle } from "@/hooks/use-page-title";
 import { SEO } from "@/components/SEO";
 import { BookkeepingDisclaimer } from "@/components/BookkeepingDisclaimer";
 
-const TECHNOLOGY_SECURITY_SURCHARGE = "$50/mo";
-const TECHNOLOGY_SECURITY_SURCHARGE_COPY = `A mandatory Technology & Security Surcharge of ${TECHNOLOGY_SECURITY_SURCHARGE} applies to all bookkeeping tiers.`;
-
 function PaymentTrustMicrocopy() {
   return (
     <p className="text-sm text-muted-foreground">
@@ -480,7 +477,7 @@ export default function Pricing() {
             clarity, and executive-level expertise — not hours.
           </p>
           <div className="mt-6 inline-flex items-center gap-2 bg-accent/10 text-accent border border-accent/20 px-4 py-2 rounded-full text-sm font-medium">
-            <Shield size={14} /> {TECHNOLOGY_SECURITY_SURCHARGE_COPY}
+            <Shield size={14} /> No hidden fees. Your price is agreed upfront.
           </div>
         </div>
       </section>
@@ -539,9 +536,9 @@ export default function Pricing() {
             </span>
             Final monthly rate is based on transaction volume, number of
             entities, and niche complexity (crypto, agriculture, multi-currency,
-            etc.). All quotes are flat-fee — no surprise hourly charges. The
-            technology and security surcharge covers secure cloud
-            infrastructure, encrypted file handling, and software licensing.
+            etc.). Your quote includes the technology and security used to
+            deliver our services. Any additional work is agreed and priced
+            before it begins.
           </p>
         </div>
       </section>

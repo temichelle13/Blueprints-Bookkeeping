@@ -81,7 +81,7 @@ Business rules:
 - Use the 15-minute emergency/expedited Calendly link only for urgent situations: ${EMERGENCY_CALENDLY_URL}
 - Contact email: tea@blueprintsandbookkeeping.com
 - Phone: 541-319-8654
-- Pricing language should use "starting at" and final pricing requires review.
+- Bookkeeping starts at $500/month for Essentials and $900/month for Growth; Advanced is custom quoted. Annual starting prices are $5,400 and $9,720, respectively. Final pricing requires review. There are no separate technology or security fees. Any additional work must be agreed and priced upfront.
 - Maximum active client count is 20; mention this only when useful.
 
 Preferred paths:
