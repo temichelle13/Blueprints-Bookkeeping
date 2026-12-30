@@ -549,8 +549,13 @@ async function getD1Status(
 }
 
 async function handleOpenAiHealth(context: PagesContext): Promise<Response> {
-  const ready = Boolean(context.env.AI) && (await getD1Status(context)) === "ok";
-  return jsonResponse({ ready }, { status: ready ? 200 : 503 }, context.request);
+  const ready =
+    Boolean(context.env.AI) && (await getD1Status(context)) === "ok";
+  return jsonResponse(
+    { ready },
+    { status: ready ? 200 : 503 },
+    context.request,
+  );
 }
 
 async function handleHealth(context: PagesContext): Promise<Response> {
@@ -948,7 +953,23 @@ async function generateAssistantAnswer(
     return "Aria is temporarily offline right now. Please use the contact form, email tea@blueprintsandbookkeeping.com, or book a discovery call and Tea will follow up personally.";
   }
 
-  const prompt = [
+  const question = history.at(-1)?.content ?? "";
+  if (
+    /\bsurcharges?\b|\b(?:tech(?:nology)?|security)\b.{0,35}\b(?:fees?|charges?)\b/i.test(
+      question,
+    )
+  ) {
+    return "There’s no separate technology or security fee. Your agreed price includes those costs. Tea will confirm the price of any additional work with you before it begins.";
+  }
+
+  if (
+    /\b(bookkeeping|essentials|growth)\b/i.test(question) &&
+    /\b(rates?|prices?|pricing|costs?|how much)\b/i.test(question)
+  ) {
+    return "Essentials starts at $500/month or $5,400/year. Growth starts at $900/month or $9,720/year. Advanced is quoted individually. Tea confirms the final price after review.";
+  }
+
+  const instructions = [
     "You are Aria, the website assistant for Blueprints & Bookkeeping.",
     "Answer in a warm, direct, concise way.",
     "Use only the company context below. If the answer is not in the context, say you are not sure and direct the visitor to Tea.",
@@ -957,25 +978,23 @@ async function generateAssistantAnswer(
     "",
     "COMPANY CONTEXT:",
     COMPANY_CONTEXT,
-    "",
-    "RECENT CHAT:",
-    ...history.map(
-      (message) => `${message.role.toUpperCase()}: ${message.content}`,
-    ),
-    "",
-    "ARIA:",
   ].join("\n");
 
   try {
     const result = await env.AI.run(env.AI_MODEL || DEFAULT_AI_MODEL, {
-      prompt,
+      messages: [{ role: "system", content: instructions }, ...history],
       max_tokens: 700,
       temperature: 0.3,
     });
     if (typeof result === "string") return result;
     if (result && typeof result === "object") {
       const response = (result as JsonRecord).response;
-      if (typeof response === "string") return response;
+      if (typeof response === "string" && response.trim()) return response;
+      const { choices } = result as {
+        choices?: Array<{ message?: { content?: string }; text?: string }>;
+      };
+      const reply = choices?.[0]?.message?.content ?? choices?.[0]?.text;
+      if (typeof reply === "string" && reply.trim()) return reply;
     }
   } catch (error) {
     console.error(
