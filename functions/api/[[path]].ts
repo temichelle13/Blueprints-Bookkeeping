@@ -29,6 +29,8 @@ type Env = {
   ALLOWED_ORIGINS?: string;
   TURNSTILE_SECRET_KEY?: string;
   AI_MODEL?: string;
+  OPENAI_API_KEY?: string;
+  OPENAI_CHAT_MODEL?: string;
   SITE_URL?: string;
 };
 
@@ -550,7 +552,8 @@ async function getD1Status(
 
 async function handleOpenAiHealth(context: PagesContext): Promise<Response> {
   const ready =
-    Boolean(context.env.AI) && (await getD1Status(context)) === "ok";
+    Boolean(context.env.AI || context.env.OPENAI_API_KEY) &&
+    (await getD1Status(context)) === "ok";
   return jsonResponse(
     { ready },
     { status: ready ? 200 : 503 },
@@ -949,7 +952,7 @@ async function generateAssistantAnswer(
   env: Env,
   history: Array<{ role: string; content: string }>,
 ): Promise<string> {
-  if (!env.AI) {
+  if (!env.AI && !env.OPENAI_API_KEY) {
     return "Aria is temporarily offline right now. Please use the contact form, email tea@blueprintsandbookkeeping.com, or book a discovery call and Tea will follow up personally.";
   }
 
@@ -980,30 +983,58 @@ async function generateAssistantAnswer(
     COMPANY_CONTEXT,
   ].join("\n");
 
-  try {
-    const result = await env.AI.run(env.AI_MODEL || DEFAULT_AI_MODEL, {
-      messages: [{ role: "system", content: instructions }, ...history],
-      max_tokens: 700,
-      temperature: 0.3,
-    });
-    if (typeof result === "string") return result;
-    if (result && typeof result === "object") {
-      const response = (result as JsonRecord).response;
-      if (typeof response === "string" && response.trim()) return response;
-      const { choices } = result as {
-        choices?: Array<{ message?: { content?: string }; text?: string }>;
-      };
-      const reply = choices?.[0]?.message?.content ?? choices?.[0]?.text;
-      if (typeof reply === "string" && reply.trim()) return reply;
-    }
-  } catch (error) {
-    console.error(
-      JSON.stringify({
-        level: "error",
-        event: "assistant_generation_failed",
-        detail: error instanceof Error ? error.message : String(error),
+  const messages = [{ role: "system", content: instructions }, ...history];
+  const providers: Array<() => Promise<unknown>> = [];
+  const ai = env.AI;
+  if (ai) {
+    providers.push(() =>
+      ai.run(env.AI_MODEL || DEFAULT_AI_MODEL, {
+        messages,
+        max_tokens: 700,
+        temperature: 0.3,
       }),
     );
+  }
+  if (env.OPENAI_API_KEY) {
+    providers.push(async () => {
+      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${env.OPENAI_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: env.OPENAI_CHAT_MODEL || "gpt-4o-mini",
+          messages,
+          max_completion_tokens: 700,
+        }),
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!res.ok) throw new Error(`Chat provider HTTP ${res.status}`);
+      return res.json();
+    });
+  }
+  for (const generate of providers) {
+    try {
+      const result = await generate();
+      if (typeof result === "string" && result.trim()) return result;
+      if (!result || typeof result !== "object") continue;
+      const { response, choices } = result as {
+        response?: string;
+        choices?: Array<{ message?: { content?: string }; text?: string }>;
+      };
+      const reply =
+        response || choices?.[0]?.message?.content || choices?.[0]?.text;
+      if (typeof reply === "string" && reply.trim()) return reply;
+    } catch (error) {
+      console.error(
+        JSON.stringify({
+          level: "error",
+          event: "assistant_generation_failed",
+          detail: error instanceof Error ? error.message : String(error),
+        }),
+      );
+    }
   }
 
   return "Aria is having trouble answering right now. You can email tea@blueprintsandbookkeeping.com or book a discovery call at https://calendly.com/tea-blueprintsandbookkeeping/30min.";
