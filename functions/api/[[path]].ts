@@ -548,6 +548,11 @@ async function getD1Status(
   }
 }
 
+async function handleOpenAiHealth(context: PagesContext): Promise<Response> {
+  const ready = Boolean(context.env.AI) && (await getD1Status(context)) === "ok";
+  return jsonResponse({ ready }, { status: ready ? 200 : 503 }, context.request);
+}
+
 async function handleHealth(context: PagesContext): Promise<Response> {
   const dbStatus = await getD1Status(context);
 
